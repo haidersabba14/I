@@ -1,0 +1,46 @@
+name: Inspect ReceiverRemote source
+on:
+  push:
+    paths:
+      - 'ReceiverRemote-iOS-Source.zip'
+      - '.github/workflows/inspect-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect archive
+        run: |
+          echo "ARCHIVE:"
+          ls -lh ReceiverRemote-iOS-Source.zip
+          echo "CONTENTS:"
+          unzip -l ReceiverRemote-iOS-Source.zip
+          mkdir -p inspection
+          unzip -q ReceiverRemote-iOS-Source.zip -d inspection
+          echo "EXTRACTED FILES:"
+          find inspection -maxdepth 5 -type f -print | sort
+          echo "PROJECT FILES:"
+          find inspection \( -name '*.xcodeproj' -o -name '*.xcworkspace' -o -name 'Package.swift' -o -name 'Podfile' -o -name 'project.yml' \) -print
+      - name: Save inspection report
+        if: always()
+        run: |
+          {
+            echo "ARCHIVE CONTENTS"
+            unzip -l ReceiverRemote-iOS-Source.zip || true
+            echo
+            echo "EXTRACTED FILES"
+            find inspection -maxdepth 5 -type f -print | sort || true
+            echo
+            echo "PROJECT FILES"
+            find inspection \( -name '*.xcodeproj' -o -name '*.xcworkspace' -o -name 'Package.swift' -o -name 'Podfile' -o -name 'project.yml' \) -print || true
+          } > inspection-report.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: receiverremote-inspection
+          path: inspection-report.txt
+          if-no-files-found: ignore
