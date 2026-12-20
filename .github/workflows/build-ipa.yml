@@ -2,9 +2,6 @@ name: Build ReceiverRemote IPA
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'ReceiverRemote-iOS-Source.zip'
-      - '.github/workflows/build-ipa.yml'
 permissions:
   contents: read
   actions: read
